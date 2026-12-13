@@ -44,14 +44,30 @@ public class ApresentacaoController : MonoBehaviour
     [SerializeField] private VideoPlayer videoPlayerReferencia;
     [SerializeField] private Image imagemLogoReferencia;
     [SerializeField] private TMP_Text textoApoioReferencia;
-    [SerializeField] private ItemReferencia[] itensReferencia; // 0 = GuitarHero, 1 = osu! (v1), 2 = osu! (v2), 3 = DrumMania
+    [SerializeField] private ItemReferencia[] itensReferencia;
+
+    [Header("Controles do Player de Vídeo")]
+    [SerializeField] private Slider sliderVolumeVideo;
+    [Range(0f, 1f)]
+    [SerializeField] private float volumeInicialVideo = 0.5f;
 
     private int _etapaAtual = 0;
     private double _proximoSpawnDemoDSP;
     private int _indicePecaDemo = 0;
+    private float _volumeAtualVideo;
 
     private void Start()
     {
+        _volumeAtualVideo = volumeInicialVideo;
+
+        if (sliderVolumeVideo != null)
+        {
+            sliderVolumeVideo.minValue = 0f;
+            sliderVolumeVideo.maxValue = 1f;
+            sliderVolumeVideo.value = _volumeAtualVideo;
+            sliderVolumeVideo.onValueChanged.AddListener(DefinirVolumeVideo);
+        }
+
         IrParaEtapa(0);
     }
 
@@ -59,6 +75,7 @@ public class ApresentacaoController : MonoBehaviour
     {
         if (Keyboard.current != null)
         {
+            // Navegação entre slides
             if (Keyboard.current.rightArrowKey.wasPressedThisFrame || Keyboard.current.pageDownKey.wasPressedThisFrame)
             {
                 AvancarEtapa();
@@ -66,6 +83,37 @@ public class ApresentacaoController : MonoBehaviour
             else if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.pageUpKey.wasPressedThisFrame)
             {
                 VoltarEtapa();
+            }
+
+            // Atalhos de teclado na tela de vídeo
+            if (videoPlayerReferencia != null && videoPlayerReferencia.clip != null && videoPlayerReferencia.gameObject.activeInHierarchy)
+            {
+                if (Keyboard.current.kKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame)
+                {
+                    if (videoPlayerReferencia.isPlaying) PausarVideo();
+                    else DarPlayVideo();
+                }
+                else if (Keyboard.current.jKey.wasPressedThisFrame)
+                {
+                    Voltar10Segundos();
+                }
+                else if (Keyboard.current.lKey.wasPressedThisFrame)
+                {
+                    Avancar10Segundos();
+                }
+                else if (Keyboard.current.mKey.wasPressedThisFrame)
+                {
+                    if (_volumeAtualVideo > 0.001f) MutarVolumeVideo();
+                    else MaximizarVolumeVideo();
+                }
+                else if (Keyboard.current.upArrowKey.wasPressedThisFrame)
+                {
+                    DefinirVolumeVideo(Mathf.Clamp01(_volumeAtualVideo + 0.1f));
+                }
+                else if (Keyboard.current.downArrowKey.wasPressedThisFrame)
+                {
+                    DefinirVolumeVideo(Mathf.Clamp01(_volumeAtualVideo - 0.1f));
+                }
             }
         }
 
@@ -101,7 +149,6 @@ public class ApresentacaoController : MonoBehaviour
     {
         _etapaAtual = Mathf.Clamp(indice, 0, etapas.Length - 1);
 
-        // Para qualquer vídeo que estivesse rodando ao mudar de slide
         if (videoPlayerReferencia != null && videoPlayerReferencia.isPlaying)
         {
             videoPlayerReferencia.Stop();
@@ -141,7 +188,6 @@ public class ApresentacaoController : MonoBehaviour
             _proximoSpawnDemoDSP = AudioSettings.dspTime + 0.5;
     }
 
-    // VINCULE ESTE MÉTODO NOS 4 BOTÕES DA ETAPA 4 (0, 1, 2 e 3)
     public void SelecionarReferencia(int indice)
     {
         if (itensReferencia == null || indice < 0 || indice >= itensReferencia.Length)
@@ -153,6 +199,7 @@ public class ApresentacaoController : MonoBehaviour
         {
             videoPlayerReferencia.Stop();
             videoPlayerReferencia.clip = item.videoGameplay;
+            AplicarVolumeNoPlayer();
             videoPlayerReferencia.Play();
         }
 
@@ -166,6 +213,85 @@ public class ApresentacaoController : MonoBehaviour
         if (textoApoioReferencia != null)
         {
             textoApoioReferencia.text = item.textoFichaTecnica;
+        }
+    }
+
+    // ====================================================
+    // AS 7 FUNÇÕES SEPARADAS PARA OS BOTÕES DO VÍDEO
+    // ====================================================
+
+    // 1. Dar Play
+    public void DarPlayVideo()
+    {
+        if (videoPlayerReferencia == null || videoPlayerReferencia.clip == null) return;
+        videoPlayerReferencia.Play();
+    }
+
+    // 2. Dar Pause
+    public void PausarVideo()
+    {
+        if (videoPlayerReferencia == null || videoPlayerReferencia.clip == null) return;
+        videoPlayerReferencia.Pause();
+    }
+
+    // 3. Avançar 10 segundos
+    public void Avancar10Segundos()
+    {
+        if (videoPlayerReferencia == null || videoPlayerReferencia.clip == null) return;
+        videoPlayerReferencia.time = Math.Min(videoPlayerReferencia.length, videoPlayerReferencia.time + 10.0);
+    }
+
+    // 4. Voltar 10 segundos
+    public void Voltar10Segundos()
+    {
+        if (videoPlayerReferencia == null || videoPlayerReferencia.clip == null) return;
+        videoPlayerReferencia.time = Math.Max(0.0, videoPlayerReferencia.time - 10.0);
+    }
+
+    // 5. Reiniciar vídeo
+    public void ReiniciarVideo()
+    {
+        if (videoPlayerReferencia == null || videoPlayerReferencia.clip == null) return;
+        videoPlayerReferencia.time = 0.0;
+        videoPlayerReferencia.Play();
+    }
+
+    // 6. Mutar completamente o volume (e zera o Slider visualmente)
+    public void MutarVolumeVideo()
+    {
+        DefinirVolumeVideo(0f);
+    }
+
+    // 7. Maximizar o volume (e coloca o Slider no máximo visualmente)
+    public void MaximizarVolumeVideo()
+    {
+        DefinirVolumeVideo(1f);
+    }
+
+    // Sincroniza o Slider + Volume real do VideoPlayer
+    public void DefinirVolumeVideo(float novoVolume)
+    {
+        _volumeAtualVideo = Mathf.Clamp01(novoVolume);
+
+        if (sliderVolumeVideo != null)
+        {
+            sliderVolumeVideo.SetValueWithoutNotify(_volumeAtualVideo);
+        }
+
+        AplicarVolumeNoPlayer();
+    }
+
+    private void AplicarVolumeNoPlayer()
+    {
+        if (videoPlayerReferencia == null) return;
+
+        if (videoPlayerReferencia.audioOutputMode == VideoAudioOutputMode.Direct)
+        {
+            videoPlayerReferencia.SetDirectAudioVolume(0, _volumeAtualVideo);
+        }
+        else if (videoPlayerReferencia.audioOutputMode == VideoAudioOutputMode.AudioSource && videoPlayerReferencia.GetTargetAudioSource(0) != null)
+        {
+            videoPlayerReferencia.GetTargetAudioSource(0).volume = _volumeAtualVideo;
         }
     }
 }

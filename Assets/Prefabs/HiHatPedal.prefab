@@ -100,6 +100,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 142444658326106667, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 498315686020385225, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -119,6 +123,14 @@ PrefabInstance:
     - target: {fileID: 498315686020385225, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: m_WasSpriteAssigned
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 518461453096534256, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 518461453096534256, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.3
       objectReference: {fileID: 0}
     - target: {fileID: 637819563113393668, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: Pan2D
@@ -167,6 +179,18 @@ PrefabInstance:
     - target: {fileID: 4996199467287014871, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: m_Name
       value: HiHatPedal
+      objectReference: {fileID: 0}
+    - target: {fileID: 6389596316213967681, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6389596316213967681, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6389596316213967681, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.3
       objectReference: {fileID: 0}
     - target: {fileID: 8777949934504994634, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: m_LocalScale.x

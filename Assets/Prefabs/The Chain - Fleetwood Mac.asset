@@ -236,94 +236,60 @@ MonoBehaviour:
     tipoNota: 3
   - batida: 65
     tipoNota: 1
-  - batida: 65
-    tipoNota: 0
   - batida: 65.5
     tipoNota: 4
-  - batida: 66
-    tipoNota: 0
   - batida: 66
     tipoNota: 1
   - batida: 66.5
     tipoNota: 4
   - batida: 67
-    tipoNota: 0
-  - batida: 67
     tipoNota: 1
   - batida: 67.5
     tipoNota: 4
-  - batida: 68
-    tipoNota: 0
   - batida: 68
     tipoNota: 1
   - batida: 68.5
     tipoNota: 4
   - batida: 69
     tipoNota: 1
-  - batida: 69
-    tipoNota: 0
   - batida: 69.5
     tipoNota: 4
   - batida: 70
     tipoNota: 1
-  - batida: 70
-    tipoNota: 0
   - batida: 70.5
     tipoNota: 4
-  - batida: 71
-    tipoNota: 0
   - batida: 71
     tipoNota: 1
   - batida: 71.5
     tipoNota: 4
   - batida: 72
-    tipoNota: 0
-  - batida: 72
     tipoNota: 1
   - batida: 72.5
     tipoNota: 4
-  - batida: 73
-    tipoNota: 0
-  - batida: 73
-    tipoNota: 1
   - batida: 73
     tipoNota: 8
   - batida: 73.5
     tipoNota: 4
   - batida: 74
     tipoNota: 1
-  - batida: 74
-    tipoNota: 0
   - batida: 74.5
     tipoNota: 4
-  - batida: 75
-    tipoNota: 0
   - batida: 75
     tipoNota: 1
   - batida: 75.5
     tipoNota: 4
-  - batida: 76
-    tipoNota: 0
   - batida: 76
     tipoNota: 1
   - batida: 76.5
     tipoNota: 4
   - batida: 77
     tipoNota: 1
-  - batida: 77.25
-    tipoNota: 1
   - batida: 77.5
-    tipoNota: 1
-  - batida: 77.75
-    tipoNota: 1
+    tipoNota: 4
   - batida: 78
     tipoNota: 1
-  - batida: 78.25
-    tipoNota: 1
   - batida: 78.5
-    tipoNota: 1
-  - batida: 78.75
-    tipoNota: 1
+    tipoNota: 4
   - batida: 79
     tipoNota: 1
   - batida: 79.25
@@ -341,95 +307,61 @@ MonoBehaviour:
   - batida: 80.75
     tipoNota: 1
   - batida: 81
-    tipoNota: 0
-  - batida: 81
     tipoNota: 1
   - batida: 81.5
     tipoNota: 4
-  - batida: 82
-    tipoNota: 0
   - batida: 82
     tipoNota: 1
   - batida: 82.5
     tipoNota: 4
   - batida: 83
-    tipoNota: 0
-  - batida: 83
     tipoNota: 1
   - batida: 83.5
     tipoNota: 4
-  - batida: 84
-    tipoNota: 0
   - batida: 84
     tipoNota: 1
   - batida: 84.5
     tipoNota: 4
   - batida: 85
-    tipoNota: 0
-  - batida: 85
     tipoNota: 1
   - batida: 85.5
     tipoNota: 4
-  - batida: 86
-    tipoNota: 0
   - batida: 86
     tipoNota: 1
   - batida: 86.5
     tipoNota: 4
   - batida: 87
     tipoNota: 1
-  - batida: 87
-    tipoNota: 0
   - batida: 87.5
     tipoNota: 4
-  - batida: 88
-    tipoNota: 0
   - batida: 88
     tipoNota: 1
   - batida: 88.5
     tipoNota: 4
   - batida: 89
-    tipoNota: 0
-  - batida: 89
-    tipoNota: 1
-  - batida: 89
     tipoNota: 8
   - batida: 89.5
     tipoNota: 4
-  - batida: 90
-    tipoNota: 0
   - batida: 90
     tipoNota: 1
   - batida: 90.5
     tipoNota: 4
   - batida: 91
     tipoNota: 1
-  - batida: 91
-    tipoNota: 0
   - batida: 91.5
     tipoNota: 4
-  - batida: 92
-    tipoNota: 0
   - batida: 92
     tipoNota: 1
   - batida: 92.5
     tipoNota: 4
   - batida: 93
     tipoNota: 1
-  - batida: 93.25
-    tipoNota: 1
   - batida: 93.5
-    tipoNota: 1
-  - batida: 93.75
-    tipoNota: 1
+    tipoNota: 4
   - batida: 94
     tipoNota: 1
-  - batida: 94.25
-    tipoNota: 1
   - batida: 94.5
-    tipoNota: 1
-  - batida: 94.75
-    tipoNota: 1
+    tipoNota: 4
   - batida: 95
     tipoNota: 1
   - batida: 95.25
@@ -461,9 +393,9 @@ MonoBehaviour:
   - batida: 110
     tipoNota: 0
   - batida: 111
-    tipoNota: 6
-  - batida: 111
     tipoNota: 0
+  - batida: 111
+    tipoNota: 6
   - batida: 111.25
     tipoNota: 5
   - batida: 113
@@ -597,19 +529,19 @@ MonoBehaviour:
   - batida: 163.5
     tipoNota: 0
   - batida: 164
-    tipoNota: 4
+    tipoNota: 0
   - batida: 164
     tipoNota: 1
   - batida: 164
-    tipoNota: 0
+    tipoNota: 4
   - batida: 164.5
     tipoNota: 0
   - batida: 165
-    tipoNota: 0
-  - batida: 165
     tipoNota: 1
   - batida: 165
     tipoNota: 4
+  - batida: 165
+    tipoNota: 0
   - batida: 165.5
     tipoNota: 0
   - batida: 166
@@ -629,11 +561,11 @@ MonoBehaviour:
   - batida: 167.5
     tipoNota: 0
   - batida: 168
-    tipoNota: 0
-  - batida: 168
     tipoNota: 1
   - batida: 168
     tipoNota: 4
+  - batida: 168
+    tipoNota: 0
   - batida: 168.5
     tipoNota: 0
   - batida: 169
@@ -655,9 +587,9 @@ MonoBehaviour:
   - batida: 171
     tipoNota: 4
   - batida: 171
-    tipoNota: 1
-  - batida: 171
     tipoNota: 0
+  - batida: 171
+    tipoNota: 1
   - batida: 171.5
     tipoNota: 0
   - batida: 172
@@ -677,11 +609,11 @@ MonoBehaviour:
   - batida: 173.5
     tipoNota: 0
   - batida: 174
-    tipoNota: 1
-  - batida: 174
     tipoNota: 4
   - batida: 174
     tipoNota: 0
+  - batida: 174
+    tipoNota: 1
   - batida: 174.5
     tipoNota: 0
   - batida: 174.75
@@ -707,13 +639,13 @@ MonoBehaviour:
   - batida: 176.75
     tipoNota: 1
   - batida: 177
-    tipoNota: 4
-  - batida: 177
-    tipoNota: 1
-  - batida: 177
     tipoNota: 0
   - batida: 177
     tipoNota: 8
+  - batida: 177
+    tipoNota: 1
+  - batida: 177
+    tipoNota: 4
   - batida: 177.5
     tipoNota: 0
   - batida: 178
@@ -733,11 +665,11 @@ MonoBehaviour:
   - batida: 179.5
     tipoNota: 0
   - batida: 180
-    tipoNota: 4
+    tipoNota: 0
   - batida: 180
     tipoNota: 1
   - batida: 180
-    tipoNota: 0
+    tipoNota: 4
   - batida: 180.5
     tipoNota: 0
   - batida: 181
@@ -765,11 +697,11 @@ MonoBehaviour:
   - batida: 183.5
     tipoNota: 0
   - batida: 184
-    tipoNota: 4
+    tipoNota: 0
   - batida: 184
     tipoNota: 1
   - batida: 184
-    tipoNota: 0
+    tipoNota: 4
   - batida: 184.5
     tipoNota: 0
   - batida: 185
@@ -783,19 +715,19 @@ MonoBehaviour:
   - batida: 185.5
     tipoNota: 0
   - batida: 186
-    tipoNota: 0
-  - batida: 186
     tipoNota: 1
   - batida: 186
     tipoNota: 4
+  - batida: 186
+    tipoNota: 0
   - batida: 186.5
     tipoNota: 0
   - batida: 187
-    tipoNota: 4
+    tipoNota: 0
   - batida: 187
     tipoNota: 1
   - batida: 187
-    tipoNota: 0
+    tipoNota: 4
   - batida: 187.5
     tipoNota: 0
   - batida: 188
@@ -807,11 +739,11 @@ MonoBehaviour:
   - batida: 188.5
     tipoNota: 0
   - batida: 189
+    tipoNota: 4
+  - batida: 189
     tipoNota: 0
   - batida: 189
     tipoNota: 1
-  - batida: 189
-    tipoNota: 4
   - batida: 189.5
     tipoNota: 0
   - batida: 190
@@ -845,13 +777,13 @@ MonoBehaviour:
   - batida: 192.75
     tipoNota: 1
   - batida: 193
-    tipoNota: 4
-  - batida: 193
-    tipoNota: 1
-  - batida: 193
     tipoNota: 0
   - batida: 193
     tipoNota: 8
+  - batida: 193
+    tipoNota: 1
+  - batida: 193
+    tipoNota: 4
   - batida: 193.5
     tipoNota: 0
   - batida: 194
@@ -871,9 +803,9 @@ MonoBehaviour:
   - batida: 195.5
     tipoNota: 0
   - batida: 196
-    tipoNota: 1
-  - batida: 196
     tipoNota: 0
+  - batida: 196
+    tipoNota: 1
   - batida: 196
     tipoNota: 4
   - batida: 196.5
@@ -903,9 +835,9 @@ MonoBehaviour:
   - batida: 199
     tipoNota: 4
   - batida: 199.5
-    tipoNota: 0
-  - batida: 199.5
     tipoNota: 8
+  - batida: 199.5
+    tipoNota: 0
   - batida: 200
     tipoNota: 0
   - batida: 200
@@ -931,13 +863,13 @@ MonoBehaviour:
   - batida: 202.5
     tipoNota: 0
   - batida: 203
-    tipoNota: 4
-  - batida: 203
-    tipoNota: 1
-  - batida: 203
     tipoNota: 8
   - batida: 203
     tipoNota: 0
+  - batida: 203
+    tipoNota: 4
+  - batida: 203
+    tipoNota: 1
   - batida: 203.5
     tipoNota: 0
   - batida: 204
@@ -959,9 +891,9 @@ MonoBehaviour:
   - batida: 205.75
     tipoNota: 1
   - batida: 206
-    tipoNota: 1
-  - batida: 206
     tipoNota: 0
+  - batida: 206
+    tipoNota: 1
   - batida: 206.25
     tipoNota: 1
   - batida: 206.5

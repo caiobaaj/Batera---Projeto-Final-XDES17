@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
 [RequireComponent(typeof(AudioSource))]
 public class PecaBateria : MonoBehaviour
@@ -14,6 +15,16 @@ public class PecaBateria : MonoBehaviour
 
     [Header("Input Principal")]
     [SerializeField] private InputActionReference acaoToque;
+
+    [Header("Indicadores Visuais de Teclas (Prefab Base)")]
+    [Tooltip("Arraste o 1º quadrado (GameObject) que representa a tecla 1")]
+    [SerializeField] private GameObject teclaVisual1;
+    [Tooltip("Arraste o TextMeshPro de dentro do 1º quadrado")]
+    [SerializeField] private TMP_Text textoTecla1;
+    [Tooltip("Arraste o 2º quadrado (GameObject) que representa a tecla 2 (será ocultado se houver só 1 binding)")]
+    [SerializeField] private GameObject teclaVisual2;
+    [Tooltip("Arraste o TextMeshPro de dentro do 2º quadrado")]
+    [SerializeField] private TMP_Text textoTecla2;
 
     [Header("Visual (Objeto PLAY)")]
     [SerializeField] private SpriteRenderer spritePlay;
@@ -84,7 +95,78 @@ public class PecaBateria : MonoBehaviour
             objetoAvisoSegurarPedal.SetActive(false);
         }
 
+        AtualizarIndicadoresDeTeclas();
         InicializarPool();
+    }
+
+    private void AtualizarIndicadoresDeTeclas()
+    {
+        // Se nenhuma referência visual foi ligada no prefab, não faz nada
+        if (teclaVisual1 == null && teclaVisual2 == null) return;
+
+        if (acaoToque == null || acaoToque.action == null)
+        {
+            if (teclaVisual1 != null) teclaVisual1.SetActive(false);
+            if (teclaVisual2 != null) teclaVisual2.SetActive(false);
+            return;
+        }
+
+        var bindings = acaoToque.action.bindings;
+        List<string> nomesTeclas = new List<string>();
+
+        for (int i = 0; i < bindings.Count; i++)
+        {
+            // Ignora composites estruturais, pega apenas os bindings reais de teclas
+            if (bindings[i].isComposite) continue;
+
+            string nomeBruto = acaoToque.action.GetBindingDisplayString(i, InputBinding.DisplayStringOptions.DontIncludeInteractions);
+            if (!string.IsNullOrWhiteSpace(nomeBruto))
+            {
+                nomesTeclas.Add(FormatarNomeCurtoTecla(nomeBruto));
+            }
+        }
+
+        // Configura o Quadrado 1
+        if (nomesTeclas.Count >= 1)
+        {
+            if (teclaVisual1 != null) teclaVisual1.SetActive(true);
+            if (textoTecla1 != null) textoTecla1.text = nomesTeclas[0];
+        }
+        else
+        {
+            if (teclaVisual1 != null) teclaVisual1.SetActive(false);
+        }
+
+        // Configura o Quadrado 2 (oculta automaticamente se houver apenas 1 binding!)
+        if (nomesTeclas.Count >= 2)
+        {
+            if (teclaVisual2 != null) teclaVisual2.SetActive(true);
+            if (textoTecla2 != null) textoTecla2.text = nomesTeclas[1];
+        }
+        else
+        {
+            if (teclaVisual2 != null) teclaVisual2.SetActive(false);
+        }
+    }
+
+    private string FormatarNomeCurtoTecla(string nomeOriginal)
+    {
+        string upper = nomeOriginal.Trim().ToUpperInvariant();
+
+        switch (upper)
+        {
+            case "SPACE": return "ESP";
+            case "LEFT SHIFT":
+            case "LSHIFT":
+            case "SHIFT": return "SHIFT";
+            case "LEFT ALT":
+            case "LALT":
+            case "ALT": return "ALT";
+            case "BACKSLASH": return "\\";
+            case "LEFT BRACKET": return "[";
+            case "RIGHT BRACKET": return "]";
+            default: return upper;
+        }
     }
 
     private void InicializarPool()
