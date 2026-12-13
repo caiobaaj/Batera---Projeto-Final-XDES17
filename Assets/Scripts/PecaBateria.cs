@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
 [RequireComponent(typeof(AudioSource))]
 public class PecaBateria : MonoBehaviour
@@ -14,6 +15,16 @@ public class PecaBateria : MonoBehaviour
 
     [Header("Input Principal")]
     [SerializeField] private InputActionReference acaoToque;
+
+    [Header("Indicadores Visuais de Teclas (Prefab Base)")]
+    [Tooltip("Arraste o 1º quadrado (GameObject) que representa a tecla 1")]
+    [SerializeField] private GameObject teclaVisual1;
+    [Tooltip("Arraste o TextMeshPro de dentro do 1º quadrado")]
+    [SerializeField] private TMP_Text textoTecla1;
+    [Tooltip("Arraste o 2º quadrado (GameObject) que representa a tecla 2 (será ocultado se houver só 1 binding)")]
+    [SerializeField] private GameObject teclaVisual2;
+    [Tooltip("Arraste o TextMeshPro de dentro do 2º quadrado")]
+    [SerializeField] private TMP_Text textoTecla2;
 
     [Header("Visual (Objeto PLAY)")]
     [SerializeField] private SpriteRenderer spritePlay;
@@ -27,13 +38,10 @@ public class PecaBateria : MonoBehaviour
     [SerializeField] private Color corRuim = Color.yellow;
     [SerializeField] private Color corMiss = Color.red;
 
-    [Header("Sistema de Auréola e Folga Visual (1.0 = Alinhamento Exato)")]
+    [Header("Sistema de Auréola")]
     [SerializeField] private AureolaController prefabAureola;
     [SerializeField] private Sprite spriteAureolaEspecifico;
     [SerializeField] private int tamanhoPoolAureolas = 8;
-    [SerializeField] private float folgaEscalaPerfeito = 0.18f;
-    [SerializeField] private float folgaEscalaBom = 0.32f;
-    [SerializeField] private float folgaEscalaRuim = 0.45f;
     [SerializeField] private bool mostrarLogsNoConsole = true;
 
     [Header("Áudio Principal")]
@@ -87,7 +95,78 @@ public class PecaBateria : MonoBehaviour
             objetoAvisoSegurarPedal.SetActive(false);
         }
 
+        AtualizarIndicadoresDeTeclas();
         InicializarPool();
+    }
+
+    private void AtualizarIndicadoresDeTeclas()
+    {
+        // Se nenhuma referência visual foi ligada no prefab, não faz nada
+        if (teclaVisual1 == null && teclaVisual2 == null) return;
+
+        if (acaoToque == null || acaoToque.action == null)
+        {
+            if (teclaVisual1 != null) teclaVisual1.SetActive(false);
+            if (teclaVisual2 != null) teclaVisual2.SetActive(false);
+            return;
+        }
+
+        var bindings = acaoToque.action.bindings;
+        List<string> nomesTeclas = new List<string>();
+
+        for (int i = 0; i < bindings.Count; i++)
+        {
+            // Ignora composites estruturais, pega apenas os bindings reais de teclas
+            if (bindings[i].isComposite) continue;
+
+            string nomeBruto = acaoToque.action.GetBindingDisplayString(i, InputBinding.DisplayStringOptions.DontIncludeInteractions);
+            if (!string.IsNullOrWhiteSpace(nomeBruto))
+            {
+                nomesTeclas.Add(FormatarNomeCurtoTecla(nomeBruto));
+            }
+        }
+
+        // Configura o Quadrado 1
+        if (nomesTeclas.Count >= 1)
+        {
+            if (teclaVisual1 != null) teclaVisual1.SetActive(true);
+            if (textoTecla1 != null) textoTecla1.text = nomesTeclas[0];
+        }
+        else
+        {
+            if (teclaVisual1 != null) teclaVisual1.SetActive(false);
+        }
+
+        // Configura o Quadrado 2 (oculta automaticamente se houver apenas 1 binding!)
+        if (nomesTeclas.Count >= 2)
+        {
+            if (teclaVisual2 != null) teclaVisual2.SetActive(true);
+            if (textoTecla2 != null) textoTecla2.text = nomesTeclas[1];
+        }
+        else
+        {
+            if (teclaVisual2 != null) teclaVisual2.SetActive(false);
+        }
+    }
+
+    private string FormatarNomeCurtoTecla(string nomeOriginal)
+    {
+        string upper = nomeOriginal.Trim().ToUpperInvariant();
+
+        switch (upper)
+        {
+            case "SPACE": return "ESP";
+            case "LEFT SHIFT":
+            case "LSHIFT":
+            case "SHIFT": return "SHIFT";
+            case "LEFT ALT":
+            case "LALT":
+            case "ALT": return "ALT";
+            case "BACKSLASH": return "\\";
+            case "LEFT BRACKET": return "[";
+            case "RIGHT BRACKET": return "]";
+            default: return upper;
+        }
     }
 
     private void InicializarPool()
@@ -141,7 +220,6 @@ public class PecaBateria : MonoBehaviour
             novaAureola.ConfigurarPool(this, spritePlay, spriteAureolaEspecifico);
         }
 
-        // Se esta peça for o Hi-Hat e a nota NÃO exigir pedal segurado, destaca a auréola como Hi-Hat Aberto!
         bool destacarHiHatAberto = UsaModificadorDePedal && !exigePedalSegurado;
 
         novaAureola.AtivarNota(tempoAlvoDSP, tempoAntecedencia, exigePedalSegurado, destacarHiHatAberto);
@@ -168,11 +246,32 @@ public class PecaBateria : MonoBehaviour
         PiscarCor(corMiss);
     }
 
+    public void LimparAureolasAtivas()
+    {
+        while (_filaAureolasAtivas.Count > 0)
+        {
+            AureolaController aureola = _filaAureolasAtivas.Dequeue();
+            aureola.DesativarNota();
+            _poolAureolasInativas.Enqueue(aureola);
+        }
+
+        if (objetoAvisoSegurarPedal != null)
+            objetoAvisoSegurarPedal.SetActive(false);
+
+        if (_rotinaPiscar != null)
+        {
+            StopCoroutine(_rotinaPiscar);
+            _rotinaPiscar = null;
+        }
+
+        if (spritePlay != null)
+            spritePlay.color = _corOriginal;
+    }
+
     private void AtualizarAvisoVisualDoPedal()
     {
         if (objetoAvisoSegurarPedal == null) return;
 
-        // O objeto sólido do pedal fica aceso enquanto a próxima nota da fila do Hi-Hat exigir o pedal segurado!
         bool deveSegurarPedalAgora = _filaAureolasAtivas.Count > 0 && _filaAureolasAtivas.Peek().ExigePedalSegurado;
         objetoAvisoSegurarPedal.SetActive(deveSegurarPedalAgora);
     }
@@ -196,19 +295,18 @@ public class PecaBateria : MonoBehaviour
 
     private Color AvaliarPrecisaoToque(bool pedalEstavaSegurado)
     {
-        if (_filaAureolasAtivas.Count == 0 ||
-            MusicaController.Instancia == null)
+        if (_filaAureolasAtivas.Count == 0)
         {
             return corToqueLivre;
         }
 
-        AureolaController notaMaisAntiga =
-            _filaAureolasAtivas.Peek();
+        AureolaController notaMaisAntiga = _filaAureolasAtivas.Peek();
 
-        double diferenca = Math.Abs(
-            MusicaController.Instancia.TempoMusicaAtual
-            - notaMaisAntiga.TempoAlvo
-        );
+        double tempoAtual = MusicaController.Instancia != null
+            ? MusicaController.Instancia.TempoReferenciaAtual
+            : AudioSettings.dspTime;
+
+        double diferenca = Math.Abs(tempoAtual - notaMaisAntiga.TempoAlvo);
 
         if (diferenca > folgaTempoRuim)
         {
@@ -216,24 +314,30 @@ public class PecaBateria : MonoBehaviour
         }
 
         _filaAureolasAtivas.Dequeue();
-
         notaMaisAntiga.DesativarNota();
         _poolAureolasInativas.Enqueue(notaMaisAntiga);
 
         AtualizarAvisoVisualDoPedal();
 
-        if (UsaModificadorDePedal &&
-            pedalEstavaSegurado != notaMaisAntiga.ExigePedalSegurado)
+        if (UsaModificadorDePedal && pedalEstavaSegurado != notaMaisAntiga.ExigePedalSegurado)
         {
+            if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] PEDAL INCORRETO -> RUIM");
             return corRuim;
         }
 
         if (diferenca <= folgaTempoPerfeito)
+        {
+            if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] PERFEITO! ({diferenca * 1000.0:F0}ms)");
             return corPerfeito;
+        }
 
         if (diferenca <= folgaTempoBom)
+        {
+            if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] BOM! ({diferenca * 1000.0:F0}ms)");
             return corBom;
+        }
 
+        if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] RUIM! ({diferenca * 1000.0:F0}ms)");
         return corRuim;
     }
 

@@ -488,6 +488,14 @@ PrefabInstance:
       propertyPath: m_WasSpriteAssigned
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 518461453096534256, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 518461453096534256, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.2
+      objectReference: {fileID: 0}
     - target: {fileID: 637819563113393668, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: Pan2D
       value: -0.2
@@ -535,6 +543,14 @@ PrefabInstance:
     - target: {fileID: 4996199467287014871, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: m_Name
       value: HiHat
+      objectReference: {fileID: 0}
+    - target: {fileID: 6389596316213967681, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6389596316213967681, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 8777949934504994634, guid: e9f3156eac329064bbcd6aeaa76ede34, type: 3}
       propertyPath: m_LocalScale.x
