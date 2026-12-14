@@ -3,27 +3,44 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using TMPro;
 
 [RequireComponent(typeof(AudioSource))]
 public class PecaBateria : MonoBehaviour
 {
+    public static float VolumeGlobalBateria = 1f;
+
     [Header("Precisão em segundos")]
     [SerializeField] private float folgaTempoPerfeito = 0.05f;
     [SerializeField] private float folgaTempoBom = 0.10f;
     [SerializeField] private float folgaTempoRuim = 0.15f;
 
-    [Header("Input Principal")]
+    [Header("Input Principal (Teclado)")]
     [SerializeField] private InputActionReference acaoToque;
 
+    [Header("Bateria Eletrônica Física (MIDI / Minis)")]
+    [Tooltip("Números das notas MIDI deste pad (ex: Caixa = 38; Hi-Hat Aberto = 46; Bumbo = 36)")]
+    [SerializeField] private int[] notasMidiPadrao;
+    [Tooltip("Apenas para o Hi-Hat: notas MIDI disparadas quando o pedal está pisado (ex: 42 = Closed Hi-Hat)")]
+    [SerializeField] private int[] notasMidiComPedal;
+    [Tooltip("Opcional (apenas Hi-Hat): coloque 44 para pisar no pedal cortar o som do chimbal aberto")]
+    [SerializeField] private int notaMidiChokePedal = -1;
+    [Range(0.01f, 0.5f)]
+    [Tooltip("Ignora batidas muito fracas causadas por vibração do rack (crosstalk)")]
+    [SerializeField] private float velocidadeMinimaMidi = 0.08f;
+    [Tooltip("Tempo mínimo em segundos entre duas batidas no mesmo pad (evita repique duplo)")]
+    [SerializeField] private float cooldownMinimoToque = 0.035f;
+    [SerializeField] private bool usarVelocidadeMidiNoVolume = true;
+    [Range(0.1f, 1f)]
+    [SerializeField] private float volumeMinimoDinamico = 0.4f;
+
     [Header("Indicadores Visuais de Teclas (Prefab Base)")]
-    [Tooltip("Arraste o 1º quadrado (GameObject) que representa a tecla 1")]
+    [Tooltip("Deixe DESMARCADO para esconder os quadrados de teclas na gameplay com bateria física")]
+    [SerializeField] private bool exibirIndicadoresDeTeclas = false;
     [SerializeField] private GameObject teclaVisual1;
-    [Tooltip("Arraste o TextMeshPro de dentro do 1º quadrado")]
     [SerializeField] private TMP_Text textoTecla1;
-    [Tooltip("Arraste o 2º quadrado (GameObject) que representa a tecla 2 (será ocultado se houver só 1 binding)")]
     [SerializeField] private GameObject teclaVisual2;
-    [Tooltip("Arraste o TextMeshPro de dentro do 2º quadrado")]
     [SerializeField] private TMP_Text textoTecla2;
 
     [Header("Visual (Objeto PLAY)")]
@@ -53,18 +70,19 @@ public class PecaBateria : MonoBehaviour
     [SerializeField] private InputActionReference acaoModificadorPedal;
     [SerializeField] private AudioClip somComPedalPressionado;
     [SerializeField] private bool cortarSomAbertoAoPisarNoPedal = true;
-    [Tooltip("Objeto sólido no formato do pedal do Hi-Hat que acende quando a próxima nota exige pedal segurado (HiHatClosed)")]
     [SerializeField] private GameObject objetoAvisoSegurarPedal;
 
     private AudioSource _audioSource;
     private Coroutine _rotinaPiscar;
     private WaitForSeconds _esperaPiscada;
     private bool _ultimoSomFoiAberto;
+    private double _ultimoTempoToqueDSP = -10.0;
 
     private readonly Queue<AureolaController> _filaAureolasAtivas = new Queue<AureolaController>();
     private readonly Queue<AureolaController> _poolAureolasInativas = new Queue<AureolaController>();
 
-    private bool UsaModificadorDePedal => acaoModificadorPedal != null && acaoModificadorPedal.action != null;
+    private bool UsaModificadorTeclado => acaoModificadorPedal != null && acaoModificadorPedal.action != null;
+    private bool UsaModificadorDePedal => UsaModificadorTeclado || (notasMidiComPedal != null && notasMidiComPedal.Length > 0);
 
     private void Awake()
     {
@@ -86,14 +104,10 @@ public class PecaBateria : MonoBehaviour
         }
 
         if (spritePlay != null)
-        {
             _corOriginal = spritePlay.color;
-        }
 
         if (objetoAvisoSegurarPedal != null)
-        {
             objetoAvisoSegurarPedal.SetActive(false);
-        }
 
         AtualizarIndicadoresDeTeclas();
         InicializarPool();
@@ -101,10 +115,9 @@ public class PecaBateria : MonoBehaviour
 
     private void AtualizarIndicadoresDeTeclas()
     {
-        // Se nenhuma referência visual foi ligada no prefab, não faz nada
         if (teclaVisual1 == null && teclaVisual2 == null) return;
 
-        if (acaoToque == null || acaoToque.action == null)
+        if (!exibirIndicadoresDeTeclas || acaoToque == null || acaoToque.action == null)
         {
             if (teclaVisual1 != null) teclaVisual1.SetActive(false);
             if (teclaVisual2 != null) teclaVisual2.SetActive(false);
@@ -116,43 +129,37 @@ public class PecaBateria : MonoBehaviour
 
         for (int i = 0; i < bindings.Count; i++)
         {
-            // Ignora composites estruturais, pega apenas os bindings reais de teclas
             if (bindings[i].isComposite) continue;
 
             string nomeBruto = acaoToque.action.GetBindingDisplayString(i, InputBinding.DisplayStringOptions.DontIncludeInteractions);
             if (!string.IsNullOrWhiteSpace(nomeBruto))
-            {
                 nomesTeclas.Add(FormatarNomeCurtoTecla(nomeBruto));
-            }
         }
 
-        // Configura o Quadrado 1
         if (nomesTeclas.Count >= 1)
         {
             if (teclaVisual1 != null) teclaVisual1.SetActive(true);
             if (textoTecla1 != null) textoTecla1.text = nomesTeclas[0];
         }
-        else
+        else if (teclaVisual1 != null)
         {
-            if (teclaVisual1 != null) teclaVisual1.SetActive(false);
+            teclaVisual1.SetActive(false);
         }
 
-        // Configura o Quadrado 2 (oculta automaticamente se houver apenas 1 binding!)
         if (nomesTeclas.Count >= 2)
         {
             if (teclaVisual2 != null) teclaVisual2.SetActive(true);
             if (textoTecla2 != null) textoTecla2.text = nomesTeclas[1];
         }
-        else
+        else if (teclaVisual2 != null)
         {
-            if (teclaVisual2 != null) teclaVisual2.SetActive(false);
+            teclaVisual2.SetActive(false);
         }
     }
 
     private string FormatarNomeCurtoTecla(string nomeOriginal)
     {
         string upper = nomeOriginal.Trim().ToUpperInvariant();
-
         switch (upper)
         {
             case "SPACE": return "ESP";
@@ -183,6 +190,8 @@ public class PecaBateria : MonoBehaviour
 
     private void OnEnable()
     {
+        BateriaMidiBridge.OnNotaMidiRecebida += OnNotaMidiRecebida;
+
         if (acaoToque != null && acaoToque.action != null)
         {
             acaoToque.action.Enable();
@@ -198,11 +207,54 @@ public class PecaBateria : MonoBehaviour
 
     private void OnDisable()
     {
+        BateriaMidiBridge.OnNotaMidiRecebida -= OnNotaMidiRecebida;
+
         if (acaoToque != null && acaoToque.action != null)
             acaoToque.action.performed -= OnToquePerformed;
 
         if (acaoModificadorPedal != null && acaoModificadorPedal.action != null)
             acaoModificadorPedal.action.performed -= OnPedalModificadorPerformed;
+    }
+
+    private void OnNotaMidiRecebida(int notaMidi, float velocity)
+    {
+        if (velocity < velocidadeMinimaMidi) return;
+
+        // Pisar no pedal físico (ex: nota 44) corta o chimbal aberto que estiver ressoando
+        if (notaMidiChokePedal >= 0 && notaMidi == notaMidiChokePedal)
+        {
+            if (cortarSomAbertoAoPisarNoPedal && _ultimoSomFoiAberto && _audioSource.isPlaying)
+                _audioSource.Stop();
+            return;
+        }
+
+        bool correspondeComPedal = ContemNota(notasMidiComPedal, notaMidi);
+        bool correspondePadrao = ContemNota(notasMidiPadrao, notaMidi);
+
+        if (!correspondeComPedal && !correspondePadrao) return;
+
+        double agoraDSP = AudioSettings.dspTime;
+        if (agoraDSP - _ultimoTempoToqueDSP < cooldownMinimoToque) return;
+        _ultimoTempoToqueDSP = agoraDSP;
+
+        // Se o pad usa notas distintas para aberto (46) e fechado (42), força o estado exato pela nota MIDI
+        bool? forcarPedal = null;
+        if (correspondeComPedal)
+            forcarPedal = true;
+        else if (correspondePadrao && notasMidiComPedal != null && notasMidiComPedal.Length > 0)
+            forcarPedal = false;
+
+        ProcessarToque(forcarPedal, velocity);
+    }
+
+    private bool ContemNota(int[] lista, int notaAlvo)
+    {
+        if (lista == null || lista.Length == 0) return false;
+        for (int i = 0; i < lista.Length; i++)
+        {
+            if (lista[i] == notaAlvo) return true;
+        }
+        return false;
     }
 
     public void CriarAureola(double tempoAlvoDSP, float tempoAntecedencia, bool exigePedalSegurado = false)
@@ -231,9 +283,7 @@ public class PecaBateria : MonoBehaviour
     public void NotificarMissPorTempo(AureolaController aureolaExpirada)
     {
         if (_filaAureolasAtivas.Count > 0 && _filaAureolasAtivas.Peek() == aureolaExpirada)
-        {
             _filaAureolasAtivas.Dequeue();
-        }
 
         aureolaExpirada.DesativarNota();
         _poolAureolasInativas.Enqueue(aureolaExpirada);
@@ -242,6 +292,9 @@ public class PecaBateria : MonoBehaviour
 
         if (mostrarLogsNoConsole)
             Debug.Log($"[{gameObject.name}] MISS!");
+
+        if (GameplayHUDController.Instancia != null)
+            GameplayHUDController.Instancia.RegistrarResultado(ResultadoToque.Miss);
 
         PiscarCor(corMiss);
     }
@@ -279,16 +332,51 @@ public class PecaBateria : MonoBehaviour
     private void OnToquePerformed(InputAction.CallbackContext context)
     {
         if (!context.control.IsPressed()) return;
+        ProcessarToque(null, 1f);
+    }
 
-        bool pedalSegurado = UsaModificadorDePedal && acaoModificadorPedal.action.IsPressed();
+    private bool VerificarPedalTecladoPressionado()
+    {
+        if (!UsaModificadorTeclado) return false;
 
-        AudioClip clipParaTocar = (pedalSegurado && somComPedalPressionado != null) 
-            ? somComPedalPressionado 
+        var controls = acaoModificadorPedal.action.controls;
+        for (int i = 0; i < controls.Count; i++)
+        {
+            if (controls[i] is KeyControl tecla && tecla.isPressed)
+                return true;
+        }
+        return false;
+    }
+
+    private void ProcessarToque(bool? forcarPedalMidi, float intensidade)
+    {
+        bool tecladoSegurado = VerificarPedalTecladoPressionado();
+        bool pedalSegurado = false;
+
+        if (forcarPedalMidi.HasValue)
+        {
+            pedalSegurado = forcarPedalMidi.Value;
+        }
+        else if (UsaModificadorDePedal)
+        {
+            pedalSegurado = tecladoSegurado || BateriaMidiBridge.PedalHiHatCC4Pressionado;
+        }
+
+        AudioClip clipParaTocar = (pedalSegurado && somComPedalPressionado != null)
+            ? somComPedalPressionado
             : somPadrao;
+
+        if (UsaModificadorDePedal && mostrarLogsNoConsole)
+        {
+            Debug.Log($"[{gameObject.name}] Pedal={pedalSegurado} (ForcadoMIDI={forcarPedalMidi}, Tecla={tecladoSegurado}, CC4={BateriaMidiBridge.PedalHiHatCC4Pressionado}) | Som={(clipParaTocar != null ? clipParaTocar.name : "NULO")}");
+        }
+
+        if (pedalSegurado && cortarSomAbertoAoPisarNoPedal && _ultimoSomFoiAberto && _audioSource.isPlaying)
+            _audioSource.Stop();
 
         _ultimoSomFoiAberto = !pedalSegurado;
 
-        TocarSom(clipParaTocar);
+        TocarSom(clipParaTocar, intensidade);
         Color corFeedback = AvaliarPrecisaoToque(pedalSegurado);
         PiscarCor(corFeedback);
     }
@@ -296,9 +384,7 @@ public class PecaBateria : MonoBehaviour
     private Color AvaliarPrecisaoToque(bool pedalEstavaSegurado)
     {
         if (_filaAureolasAtivas.Count == 0)
-        {
             return corToqueLivre;
-        }
 
         AureolaController notaMaisAntiga = _filaAureolasAtivas.Peek();
 
@@ -309,9 +395,7 @@ public class PecaBateria : MonoBehaviour
         double diferenca = Math.Abs(tempoAtual - notaMaisAntiga.TempoAlvo);
 
         if (diferenca > folgaTempoRuim)
-        {
             return corToqueLivre;
-        }
 
         _filaAureolasAtivas.Dequeue();
         notaMaisAntiga.DesativarNota();
@@ -322,22 +406,26 @@ public class PecaBateria : MonoBehaviour
         if (UsaModificadorDePedal && pedalEstavaSegurado != notaMaisAntiga.ExigePedalSegurado)
         {
             if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] PEDAL INCORRETO -> RUIM");
+            GameplayHUDController.Instancia?.RegistrarResultado(ResultadoToque.Ruim);
             return corRuim;
         }
 
         if (diferenca <= folgaTempoPerfeito)
         {
             if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] PERFEITO! ({diferenca * 1000.0:F0}ms)");
+            GameplayHUDController.Instancia?.RegistrarResultado(ResultadoToque.Perfeito);
             return corPerfeito;
         }
 
         if (diferenca <= folgaTempoBom)
         {
             if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] BOM! ({diferenca * 1000.0:F0}ms)");
+            GameplayHUDController.Instancia?.RegistrarResultado(ResultadoToque.Bom);
             return corBom;
         }
 
         if (mostrarLogsNoConsole) Debug.Log($"[{gameObject.name}] RUIM! ({diferenca * 1000.0:F0}ms)");
+        GameplayHUDController.Instancia?.RegistrarResultado(ResultadoToque.Ruim);
         return corRuim;
     }
 
@@ -346,18 +434,20 @@ public class PecaBateria : MonoBehaviour
         if (!context.control.IsPressed()) return;
 
         if (cortarSomAbertoAoPisarNoPedal && _ultimoSomFoiAberto && _audioSource.isPlaying)
-        {
             _audioSource.Stop();
-        }
     }
 
-    private void TocarSom(AudioClip som)
+    private void TocarSom(AudioClip som, float intensidade)
     {
-        if (som != null)
-        {
-            _audioSource.pitch = UnityEngine.Random.Range(pitchMin, pitchMax);
-            _audioSource.PlayOneShot(som);
-        }
+        if (som == null) return;
+
+        float fatorDinamico = usarVelocidadeMidiNoVolume
+            ? Mathf.Lerp(volumeMinimoDinamico, 1f, Mathf.Clamp01(intensidade))
+            : 1f;
+
+        float volumeFinal = Mathf.Clamp01(VolumeGlobalBateria * fatorDinamico);
+        _audioSource.pitch = UnityEngine.Random.Range(pitchMin, pitchMax);
+        _audioSource.PlayOneShot(som, volumeFinal);
     }
 
     private void PiscarCor(Color corParaPiscar)
