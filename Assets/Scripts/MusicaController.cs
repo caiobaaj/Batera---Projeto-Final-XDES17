@@ -31,6 +31,8 @@ public class MusicaController : MonoBehaviour
     private double _segundosPorBatida;
     private int _indiceProximaNota;
     private bool _jogoIniciado = false;
+    private MapaMusica mapaTemporario;
+    private bool sessaoAtiva;
 
     public double TempoMusicaAtual => _jogoIniciado ? (AudioSettings.dspTime - _dspTimeInicioMusica) : -999.0;
 
@@ -53,6 +55,32 @@ public class MusicaController : MonoBehaviour
 
     private void Start()
     {
+        var sessao = GerenciadorSessao.Instancia;
+        if (SceneManager.GetActiveScene().name == "Scene_Gameplay" && sessao != null)
+        {
+            sessaoAtiva = true;
+            if (sessao.ModoAtual == ModoExecucaoGameplay.ModoLivre) { IniciarModoLivrePeloMenu(); return; }
+            var musica = sessao.MusicaAtual;
+            if (musica != null && musica.beatmap != null)
+            {
+                var b = musica.beatmap;
+                mapaTemporario = ScriptableObject.CreateInstance<MapaMusica>();
+                mapaTemporario.nomeMusica = b.titulo;
+                mapaTemporario.bpm = b.bpm;
+                mapaTemporario.offsetPrimeiroBeatSegundos = (float)b.offsetSegundos;
+                mapaTemporario.arquivoAudio = musica.ObterAudioParaModo(sessao.ModoAtual);
+                foreach (var n in b.notas)
+                {
+                    TipoNotaBateria tipo;
+                    if (n.peca == TipoPecaBateria.HiHat) tipo = n.exigePedalSegurado ? TipoNotaBateria.HiHatClosed : TipoNotaBateria.HiHatOpen;
+                    else if (!System.Enum.TryParse(n.peca.ToString(), out tipo)) continue;
+                    mapaTemporario.notas.Add(new NotaMapa { batida = (float)n.beat, tipoNota = tipo });
+                }
+                mapaAtual = mapaTemporario;
+                IniciarJogoPeloMenu();
+                return;
+            }
+        }
         // Se houver um ApresentacaoController ativo na cena, deixa ele controlar quando o menu final aparece
         if (FindAnyObjectByType<ApresentacaoController>() != null)
         {
@@ -120,6 +148,7 @@ public class MusicaController : MonoBehaviour
         if (painelMenuInicial != null)
             painelMenuInicial.SetActive(false);
 
+        _audioSource.Stop();
         LimparTodasAsAureolas();
         _jogoIniciado = false;
     }
@@ -139,19 +168,22 @@ public class MusicaController : MonoBehaviour
 
     public void ReiniciarJogo()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (sessaoAtiva && GerenciadorSessao.Instancia != null) GerenciadorSessao.Instancia.VoltarAoMenu();
+        else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void Update()
     {
         // Atalho de emergência na aula: aperte BACKSPACE para voltar ao menu/reiniciar!
-        if (Keyboard.current != null && Keyboard.current.backspaceKey.wasPressedThisFrame)
+        if (Keyboard.current != null && (Keyboard.current.backspaceKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame))
         {
             ReiniciarJogo();
             return;
         }
 
         if (!_jogoIniciado || mapaAtual == null || mapaAtual.notas == null) return;
+
+        if (sessaoAtiva && TempoMusicaAtual > _audioSource.clip.length + 1.0) { ReiniciarJogo(); return; }
 
         while (_indiceProximaNota < mapaAtual.notas.Count)
         {
@@ -169,6 +201,8 @@ public class MusicaController : MonoBehaviour
             }
         }
     }
+
+    private void OnDestroy() { if (Instancia == this) Instancia = null; if (mapaTemporario != null) Destroy(mapaTemporario); }
 
     private void DispararNotaNaPeca(TipoNotaBateria tipoNota, double tempoAlvo, float antecedencia)
     {

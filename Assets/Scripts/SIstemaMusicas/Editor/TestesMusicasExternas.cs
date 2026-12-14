@@ -1,3 +1,4 @@
+
 using System;
 using System.IO;
 using UnityEditor;
@@ -5,72 +6,146 @@ using UnityEngine;
 
 internal static class TestesMusicasExternas
 {
-    private const string MenuTeste = "Batera/Testes/Verificar músicas externas";
-    private static CarregadorMusicasExternas emTeste;
+    private const string MenuTeste =
+        "Batera/Testes/Verificar músicas externas";
 
     [MenuItem("Batera/Abrir Pasta de Musicas")]
     private static void AbrirPasta()
     {
-        string pasta = CarregadorMusicasExternas.PastaMusicas;
+        string pasta = CarregadorMusicasExternas.Pasta;
+
         try
         {
             Directory.CreateDirectory(pasta);
             Debug.Log($"Pasta de músicas: {pasta}");
             EditorUtility.OpenWithDefaultApp(pasta);
         }
-        catch (Exception erro) { Debug.LogError($"Não foi possível abrir {pasta}: {erro.Message}"); }
+        catch (Exception erro)
+        {
+            Debug.LogError(
+                $"Não foi possível abrir {pasta}: {erro.Message}"
+            );
+        }
     }
 
     [MenuItem(MenuTeste, true)]
-    private static bool PodeTestar() => emTeste == null && !EditorApplication.isCompiling;
+    private static bool PodeTestar()
+    {
+        return !EditorApplication.isCompiling;
+    }
 
     [MenuItem(MenuTeste)]
-    private static async void Verificar()
+    private static void Verificar()
     {
-        if (emTeste != null) return;
-        Debug.Log($"Pasta de músicas: {CarregadorMusicasExternas.PastaMusicas}");
+        string pasta = CarregadorMusicasExternas.Pasta;
+
         try
         {
-            using (var carregador = new CarregadorMusicasExternas())
+            Directory.CreateDirectory(pasta);
+
+            string[] diretorios = Directory.GetDirectories(pasta);
+
+            int total = 0;
+
+            Debug.Log($"Pasta de músicas externas: {pasta}");
+
+            foreach (string diretorio in diretorios)
             {
-                emTeste = carregador;
-                AssemblyReloadEvents.beforeAssemblyReload += Encerrar;
-                EditorApplication.quitting += Encerrar;
-                EditorApplication.playModeStateChanged += AoMudarModo;
-                int total = 0;
-                foreach (var entrada in carregador.Encontradas)
+                string json = Path.Combine(
+                    diretorio, "chart.json"
+                );
+
+                if (!File.Exists(json))
                 {
-                    try
-                    {
-                        var musica = await carregador.CarregarAsync(entrada);
-                        var mapa = musica.beatmap;
-                        Debug.Log($"{mapa.titulo} — {mapa.artista} | ID: {mapa.idUnico} | {mapa.bpm} BPM | " +
-                            $"{mapa.notas.Count} notas | offset: {mapa.offsetSegundos:F3} s | " +
-                            $"áudio: {musica.audioCompleto.length:F1} s | sem bateria: {musica.TemAudioSemBateria} | " +
-                            $"capa: {musica.capa != null} | {entrada.Pasta}");
-                        total++;
-                    }
-                    catch (OperationCanceledException) { return; }
-                    catch (Exception erro) { Debug.LogWarning($"Música ignorada: {entrada.Pasta} — {erro.Message}"); }
-                    finally { carregador.Liberar(entrada); }
+                    Debug.LogWarning(
+                        $"chart.json não encontrado: {diretorio}"
+                    );
+
+                    continue;
                 }
-                Debug.Log($"Músicas externas: {carregador.Encontradas.Count} partituras encontradas, {total} carregadas.");
+
+                try
+                {
+                    BeatmapData mapa = BeatmapData.DeJson(
+                        File.ReadAllText(json)
+                    );
+
+                    if (mapa == null ||
+                        string.IsNullOrWhiteSpace(mapa.idUnico) ||
+                        mapa.bpm <= 0)
+                    {
+                        Debug.LogWarning(
+                            $"Mapa inválido: {diretorio}"
+                        );
+
+                        continue;
+                    }
+
+                    bool audioCompleto = ExisteAudio(
+                        diretorio, "audio"
+                    );
+
+                    bool audioSemBateria = ExisteAudio(
+                        diretorio, "drumless"
+                    );
+
+                    bool capa =
+                        File.Exists(Path.Combine(diretorio, "cover.png")) ||
+                        File.Exists(Path.Combine(diretorio, "cover.jpg"));
+
+                    int notas = mapa.notas == null
+                        ? 0
+                        : mapa.notas.Count;
+
+                    Debug.Log(
+                        $"{mapa.titulo} — {mapa.artista}\n" +
+                        $"ID: {mapa.idUnico}\n" +
+                        $"BPM: {mapa.bpm}\n" +
+                        $"Notas: {notas}\n" +
+                        $"Offset: {mapa.offsetSegundos} s\n" +
+                        $"Áudio completo: {audioCompleto}\n" +
+                        $"Áudio sem bateria: {audioSemBateria}\n" +
+                        $"Capa: {capa}\n" +
+                        $"Pasta: {diretorio}"
+                    );
+
+                    total++;
+                }
+                catch (Exception erro)
+                {
+                    Debug.LogWarning(
+                        $"Música ignorada: {diretorio}\n" +
+                        erro.Message
+                    );
+                }
+            }
+
+            Debug.Log(
+                $"Músicas externas: {diretorios.Length} pastas, " +
+                $"{total} mapas válidos."
+            );
+        }
+        catch (Exception erro)
+        {
+            Debug.LogError(
+                $"Falha na busca de músicas externas: {erro.Message}"
+            );
+        }
+    }
+
+    private static bool ExisteAudio(string pasta, string nome)
+    {
+        string[] extensoes = { ".ogg", ".wav", ".mp3" };
+
+        foreach (string extensao in extensoes)
+        {
+            if (File.Exists(
+                Path.Combine(pasta, nome + extensao)))
+            {
+                return true;
             }
         }
-        catch (Exception erro) { Debug.LogError($"Falha na busca de músicas externas: {erro.Message}"); }
-        finally
-        {
-            AssemblyReloadEvents.beforeAssemblyReload -= Encerrar;
-            EditorApplication.quitting -= Encerrar;
-            EditorApplication.playModeStateChanged -= AoMudarModo;
-            emTeste = null;
-        }
-    }
 
-    private static void AoMudarModo(PlayModeStateChange estado)
-    {
-        if (estado == PlayModeStateChange.ExitingEditMode || estado == PlayModeStateChange.ExitingPlayMode) Encerrar();
+        return false;
     }
-
-    private static void Encerrar() => emTeste?.Dispose();
 }

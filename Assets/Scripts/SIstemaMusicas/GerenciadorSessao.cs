@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,6 +18,7 @@ public class MusicaCarregada
     public AudioClip audioSemBateria;
     public Sprite capa;
     public bool ehMusicaEmbutida;
+    public string pastaOrigem;
 
     public bool TemAudioSemBateria => audioSemBateria != null;
 
@@ -48,6 +51,17 @@ public class GerenciadorSessao : MonoBehaviour
     public double BeatInicialPlaytest { get; set; } = 0.0;
     public bool RetornarParaEditorAoSair { get; set; } = false;
 
+    public event Action BibliotecaAtualizada;
+    public event Action<bool> EstadoCarregamentoAlterado;
+    public bool Carregando { get; private set; }
+    private bool inicializado;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void GarantirInstancia()
+    {
+        if (Instancia == null) new GameObject("GerenciadorSessao").AddComponent<GerenciadorSessao>();
+    }
+
     private void Awake()
     {
         if (Instancia != null && Instancia != this)
@@ -57,35 +71,74 @@ public class GerenciadorSessao : MonoBehaviour
         }
 
         Instancia = this;
+        if (transform.parent != null) transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
         CarregarBibliotecaInicial();
+        StartCoroutine(AtualizarBiblioteca());
     }
+
+    private void OnDestroy() { if (Instancia == this) Instancia = null; }
 
     private void CarregarBibliotecaInicial()
     {
-        Biblioteca.Clear();
-
-        foreach (var so in musicasEmbutidas)
+        if (inicializado) return;
+        inicializado = true;
+        var catalogos = new List<MusicaCatalogoSO>(musicasEmbutidas);
+        catalogos.AddRange(Resources.LoadAll<MusicaCatalogoSO>("Catalogo"));
+        var registro = Resources.Load<CatalogoRegistro>("CatalogoRegistro");
+        if (registro != null && registro.musicas != null) catalogos.AddRange(registro.musicas);
+        foreach (var so in catalogos)
         {
-            if (so != null)
-                Biblioteca.Add(so.CriarInstanciaCarregada());
+            if (so == null) continue;
+            try { Inserir(so.CriarInstanciaCarregada(), false); }
+            catch (Exception e) { Debug.LogWarning(so.name + ": " + e.Message); }
         }
+        if (Biblioteca.Count > 0) MusicaAtual = Biblioteca[0];
+    }
 
-        if (Biblioteca.Count > 0)
-            MusicaAtual = Biblioteca[0];
+    public IEnumerator AtualizarBiblioteca()
+    {
+        if (Carregando) yield break;
+        Carregando = true;
+        EstadoCarregamentoAlterado?.Invoke(true);
+        try
+        {
+            yield return CarregadorMusicasExternas.Carregar(m => Inserir(m, false));
+            if (MusicaAtual == null && Biblioteca.Count > 0) MusicaAtual = Biblioteca[0];
+        }
+        finally
+        {
+            Carregando = false;
+            EstadoCarregamentoAlterado?.Invoke(false);
+            BibliotecaAtualizada?.Invoke();
+        }
+    }
+
+    private void Inserir(MusicaCarregada musica, bool selecionar)
+    {
+        if (musica?.beatmap == null || string.IsNullOrWhiteSpace(musica.beatmap.idUnico)) return;
+        int i = Biblioteca.FindIndex(m => string.Equals(m.beatmap.idUnico, musica.beatmap.idUnico, StringComparison.OrdinalIgnoreCase));
+        if (i >= 0)
+        {
+            if (Biblioteca[i].ehMusicaEmbutida) return;
+            if (MusicaAtual == Biblioteca[i]) MusicaAtual = musica;
+            Biblioteca[i] = musica;
+        }
+        else Biblioteca.Add(musica);
+        if (selecionar) MusicaAtual = musica;
     }
 
     public void AdicionarOuAtualizarMusicaCustom(MusicaCarregada novaMusica)
     {
-        if (novaMusica == null || novaMusica.beatmap == null) return;
+        Inserir(novaMusica, true);
+        BibliotecaAtualizada?.Invoke();
+    }
 
-        int existente = Biblioteca.FindIndex(m => m.beatmap.idUnico == novaMusica.beatmap.idUnico);
-        if (existente >= 0)
-            Biblioteca[existente] = novaMusica;
-        else
-            Biblioteca.Add(novaMusica);
-
-        MusicaAtual = novaMusica;
+    [ContextMenu("Diagnosticar biblioteca")]
+    public void DiagnosticarBiblioteca()
+    {
+        foreach (var m in Biblioteca)
+            Debug.Log($"{m.beatmap.titulo} | {m.beatmap.bpm} BPM | {m.beatmap.notas.Count} notas | completo: {m.audioCompleto != null} | drumless: {m.audioSemBateria != null} | {(m.ehMusicaEmbutida ? "Interna" : m.pastaOrigem)}");
     }
 
     public void SelecionarMusica(MusicaCarregada musica)
