@@ -1,0 +1,20 @@
+{
+  "idUnico": "teste_nove_pecas",
+  "titulo": "Teste de subdivisões",
+  "artista": "Batera",
+  "bpm": 120,
+  "offsetSegundos": 0.25,
+  "subdivisaoPadrao": 4,
+  "notas": [
+    { "beat": 0, "peca": 0, "exigePedalSegurado": false },
+    { "beat": 0, "peca": 5, "exigePedalSegurado": true },
+    { "beat": 0.25, "peca": 5, "exigePedalSegurado": false },
+    { "beat": 0.5, "peca": 1, "exigePedalSegurado": false },
+    { "beat": 0.75, "peca": 2, "exigePedalSegurado": false },
+    { "beat": 1, "peca": 3, "exigePedalSegurado": false },
+    { "beat": 1.25, "peca": 4, "exigePedalSegurado": false },
+    { "beat": 1.5, "peca": 6, "exigePedalSegurado": false },
+    { "beat": 2, "peca": 7, "exigePedalSegurado": false },
+    { "beat": 2, "peca": 8, "exigePedalSegurado": false }
+  ]
+}

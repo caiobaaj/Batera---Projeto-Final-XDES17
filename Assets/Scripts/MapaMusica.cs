@@ -83,7 +83,7 @@ public class MapaMusica : ScriptableObject
         Debug.Log($"[MapaMusica] '{nomeMusica}' importado com sucesso! Total de notas: {notas.Count}");
     }
 
-    private bool TentarConverterPeca(string texto, out TipoNotaBateria tipo)
+    public static bool TentarConverterPeca(string texto, out TipoNotaBateria tipo)
     {
         switch (texto.ToUpperInvariant())
         {

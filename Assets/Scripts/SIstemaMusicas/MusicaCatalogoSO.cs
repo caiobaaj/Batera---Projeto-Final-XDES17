@@ -27,7 +27,7 @@ public class MusicaCatalogoSO : ScriptableObject
 
         if (arquivoChartJson != null && !string.IsNullOrWhiteSpace(arquivoChartJson.text))
         {
-            beatmap = BeatmapData.DeJson(arquivoChartJson.text);
+            beatmap = BeatmapData.DeJson(arquivoChartJson.text, name);
         }
         else
         {

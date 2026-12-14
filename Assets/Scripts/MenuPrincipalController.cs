@@ -23,7 +23,15 @@ public class MenuPrincipalController : MonoBehaviour
 
     private void Start()
     {
+        if (GerenciadorSessao.Instancia != null)
+            GerenciadorSessao.Instancia.BibliotecaAtualizada += ConstruirLista;
         ConstruirLista();
+    }
+
+    private void OnDestroy()
+    {
+        if (GerenciadorSessao.Instancia != null)
+            GerenciadorSessao.Instancia.BibliotecaAtualizada -= ConstruirLista;
     }
 
     private void ConstruirLista()
@@ -68,12 +76,13 @@ public class MenuPrincipalController : MonoBehaviour
     private void AtualizarPainelDetalhes(MusicaCarregada musica)
     {
         bool temMusica = musica != null;
+        bool jogavel = temMusica && musica.beatmap != null && musica.beatmap.notas.Count > 0;
 
         if (botaoJogarSemBateria != null)
-            botaoJogarSemBateria.interactable = temMusica && musica.TemAudioSemBateria;
+            botaoJogarSemBateria.interactable = jogavel && musica.TemAudioSemBateria;
 
         if (botaoJogarComBateria != null)
-            botaoJogarComBateria.interactable = temMusica && musica.audioCompleto != null;
+            botaoJogarComBateria.interactable = jogavel && musica.audioCompleto != null;
 
         if (botaoEditarMusica != null)
             botaoEditarMusica.interactable = temMusica;
