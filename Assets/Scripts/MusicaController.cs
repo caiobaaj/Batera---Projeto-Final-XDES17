@@ -54,7 +54,7 @@ public class MusicaController : MonoBehaviour
     private void Start()
     {
         // Se houver um ApresentacaoController ativo na cena, deixa ele controlar quando o menu final aparece
-        if (FindFirstObjectByType<ApresentacaoController>() != null)
+        if (FindAnyObjectByType<ApresentacaoController>() != null)
         {
             return;
         }
