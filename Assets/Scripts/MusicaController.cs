@@ -91,6 +91,12 @@ public class MusicaController : MonoBehaviour
         Application.targetFrameRate = -1;
     }
 
+    private void OnDestroy()
+    {
+        if (Instancia == this)
+            Instancia = null;
+    }
+
     private void Start()
     {
         _audioSource.volume = PlayerPrefs.GetFloat("Batera_VolMusica", 0.8f);

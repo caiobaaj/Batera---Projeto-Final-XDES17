@@ -1,0 +1,9 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2199571e96bd4387a3dc828735f480de, type: 3}
+  m_Name: CatalogoRegistro
+  musicas:
+  - {fileID: 11400000, guid: 51bb8af151c119647b0b200de769bf06, type: 2}
