@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: CatalogoRegistro
   m_EditorClassIdentifier: Assembly-CSharp::CatalogoRegistro
   musicas:
+  - {fileID: 11400000, guid: d4112acd8f04c16419bf745778b39c62, type: 2}
   - {fileID: 11400000, guid: 51bb8af151c119647b0b200de769bf06, type: 2}
+  - {fileID: 11400000, guid: bfb2ee33740e3cf439e04aaa0fffff7f, type: 2}

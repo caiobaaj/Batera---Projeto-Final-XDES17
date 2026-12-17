@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f0ddef4e36f8f140984d03b4b15388f, type: 3}
   m_Name: SO_TheChain
   m_EditorClassIdentifier: Assembly-CSharp::MusicaCatalogoSO
-  arquivoChartJson: {fileID: 4900000, guid: 1994d464f562f9b43a239f50b46043b3, type: 3}
+  arquivoChartJson: {fileID: 4900000, guid: c7f9e15c728d4374d99bbc2448277d12, type: 3}
   audioCompleto: {fileID: 8300000, guid: d3e408ffd5851874aaa6409586f6dc9c, type: 3}
   audioSemBateria: {fileID: 8300000, guid: 8fe90916d69129644adb079367b87c0e, type: 3}
   capa: {fileID: -7762618359210212553, guid: 3e541e6dbc3b26c4a93062d58a4721bb, type: 3}

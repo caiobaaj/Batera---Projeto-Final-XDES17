@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: f21f104ada040e041bdf7890d5f9385f
+guid: f29345459ec83874c9bb0e54d6a7656b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8481742136843562831
-    second: capathechain_0
+      213: -9001536276323489055
+    second: ab67616d0000b27393c65b02f4a72cd6eccf446d_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -96,17 +96,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: capathechain_0
+      name: ab67616d0000b27393c65b02f4a72cd6eccf446d_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1900
-        height: 1900
+        width: 640
+        height: 640
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1b01af8f67cca4a80800000000000000
-      internalID: -8481742136843562831
+      spriteID: 1ea22f8e27e141380800000000000000
+      internalID: -9001536276323489055
       vertices: []
       indices: 
       edges: []
@@ -135,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      capathechain_0: -8481742136843562831
+      ab67616d0000b27393c65b02f4a72cd6eccf446d_0: -9001536276323489055
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
